@@ -1,0 +1,63 @@
+name: env-example-guard
+description: Offline check that environment variables used in code match .env.example / .env.sample
+author: env-example-guard contributors
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Root directory to scan
+    required: false
+    default: '.'
+  env-file:
+    description: Path to the example env file (auto-detects .env.example / .env.sample when empty)
+    required: false
+    default: ''
+  format:
+    description: Output format (text, json or markdown)
+    required: false
+    default: text
+  fail-on:
+    description: Exit non-zero on error, warning or never
+    required: false
+    default: error
+  ignore:
+    description: Comma-separated extra ignore globs
+    required: false
+    default: ''
+  step-summary:
+    description: Append a Markdown report to GITHUB_STEP_SUMMARY
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Ensure the CLI is built
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if [ ! -f build/src/cli.js ]; then
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+        fi
+
+    - name: Compare environment variables with the example file
+      shell: bash
+      env:
+        EEG_ACTION_PATH: ${{ github.action_path }}
+        EEG_PATH: ${{ inputs.path }}
+        EEG_ENV_FILE: ${{ inputs.env-file }}
+        EEG_FORMAT: ${{ inputs.format }}
+        EEG_FAIL_ON: ${{ inputs.fail-on }}
+        EEG_IGNORE: ${{ inputs.ignore }}
+        EEG_STEP_SUMMARY: ${{ inputs.step-summary }}
+      run: |
+        set -euo pipefail
+        args=("$EEG_PATH" --format "$EEG_FORMAT" --fail-on "$EEG_FAIL_ON")
+        if [ -n "$EEG_ENV_FILE" ]; then args+=(--env-file "$EEG_ENV_FILE"); fi
+        if [ -n "$EEG_IGNORE" ]; then args+=(--ignore "$EEG_IGNORE"); fi
+        if [ "$EEG_STEP_SUMMARY" = "true" ]; then args+=(--step-summary); fi
+        node -- "$EEG_ACTION_PATH/build/src/cli.js" "${args[@]}"

@@ -1,0 +1,42 @@
+{
+  "name": "env-example-guard",
+  "version": "0.1.0",
+  "description": "Offline tool that compares environment variables used in source code against .env.example / .env.sample",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "env-example-guard": "build/src/cli.js"
+  },
+  "main": "build/src/index.js",
+  "types": "build/src/index.d.ts",
+  "files": [
+    "build/src",
+    "action.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test build/test/*.test.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "keywords": [
+    "env",
+    "dotenv",
+    "environment-variables",
+    "linter",
+    "cli",
+    "github-action",
+    "documentation"
+  ],
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "typescript": "^5.6.3"
+  }
+}
